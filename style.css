@@ -15,15 +15,16 @@ nav button[aria-pressed="true"] { font-weight: 700; border-width: 2px; }
 #feedback.bad { color: var(--bad); }
 #reveal { display: flex; justify-content: center; gap: 40px; }
 #reveal figure { margin: 0; }
-#picker .sound { min-width: 52px; padding: 4px 6px; font-size: 20px; }
-#picker small { display: block; font-size: 11px; opacity: 0.6; }
-#picker .row { flex-wrap: wrap; }
+#picker .blend-row { flex-wrap: wrap; }
+#picker .blend-row .sound { min-width: 52px; padding: 4px 6px; font-size: 18px; }
 #blends { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-#blends button { font-size: 34px; min-width: 62px; padding: 0 6px; }
+#blends button { font-size: 64px; min-width: 100px; padding: 4px 8px; }
 #keyboard { margin-top: 12px; }
 .row { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
 .key { flex: 1; max-width: 60px; padding: 2px 0; border: 1px solid var(--line); border-radius: 6px; }
 .key button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; min-height: 38px; }
 .key button.glyph { font-size: 30px; }
+.key button.sound { font-size: 17px; white-space: nowrap; }
+.key button:disabled { opacity: 0.25; }
 .key .letter { font-size: 11px; opacity: 0.6; }
 .quiet { margin-top: 24px; font-size: 12px; opacity: 0.6; }

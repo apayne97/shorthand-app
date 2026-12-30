@@ -31,6 +31,7 @@ let progress = JSON.parse(localStorage.getItem(STORE) || "{}");
 let mode = "read";
 let card = null;
 let answered = false;
+let showKeys = false;
 const tally = { right: 0, total: 0 };
 
 const char = (item) => String.fromCodePoint(parseInt(item.code, 16));
@@ -132,28 +133,70 @@ function answer(name) {
   finish(typed.path === card.path, typed);
 }
 
-function buildPicker() {
-  for (const names of PICKER) {
+// Both drills share one QWERTY layout, with the Shift symbol above the plain one.
+// `face` decides what a key shows: its sound (to read) or its symbol (to write).
+function buildLayout(container, face, className) {
+  for (const row of ROWS) {
     const line = el("div", "", "row");
-    for (const name of names) {
-      const item = symbols.get(name);
+    for (const letter of row) {
+      const key = el("div", "", "key");
+      for (const stroke of [letter.toUpperCase(), letter]) {
+        const item = symbols.get(KEYS[stroke]);
+        const button = el("button", item ? face(item) : "", className);
+        button.type = "button";
+        button.disabled = !item;
+        if (item) {
+          button.dataset.group = item.group;
+          button.title = label(item);
+          button.addEventListener("click", () => answer(item.name));
+        }
+        key.append(button);
+      }
+      key.append(el("div", letter, "letter"));
+      line.append(key);
+    }
+    container.append(line);
+  }
+  container.append(el("small", "Top of each key: Shift"));
+}
+
+function buildPicker() {
+  buildLayout($("picker"), (item) => item.sound, "sound");
+  // Blends have no key, so their sounds are listed under the keyboard.
+  for (const names of PICKER) {
+    const blends = names.map((name) => symbols.get(name)).filter((item) => item?.group === "blend");
+    if (!blends.length) continue;
+    const line = el("div", "", "row blend-row");
+    for (const item of blends) {
       const button = el("button", item.sound, "sound");
       button.type = "button";
       button.dataset.group = item.group;
       button.title = label(item);
-      if (keyFor(name)) button.append(el("small", keyFor(name)));
-      button.addEventListener("click", () => answer(name));
+      button.addEventListener("click", () => answer(item.name));
       line.append(button);
     }
     $("picker").append(line);
   }
 }
 
-// The write drill's answers for blends, in file order so position says nothing about the sound.
-function buildBlends() {
-  const drilled = new Set(PICKER.flat());
-  for (const item of symbols.values()) {
-    if (item.group !== "blend" || !drilled.has(item.name)) continue;
+const shuffle = (items) => items
+  .map((item) => [Math.random(), item])
+  .sort((a, b) => a[0] - b[0])
+  .map(([, item]) => item);
+
+// The write drill's answers for a blend: the right symbol and three that are easy to
+// confuse with it (same first or last letter, or the same family in PICKER).
+function showBlends() {
+  const show = mode === "write" && card?.group === "blend";
+  $("blends").hidden = !show;
+  $("blends").replaceChildren();
+  if (!show) return;
+  const family = PICKER.find((names) => names.includes(card.name));
+  const related = (item) => family.includes(item.name)
+    || item.name[0] === card.name[0] || item.name.at(-1) === card.name.at(-1);
+  const others = shuffle(deck().filter((s) => s.group === "blend" && s.path !== card.path));
+  const wrong = [...others.filter(related), ...others.filter((s) => !related(s))].slice(0, 3);
+  for (const item of shuffle([card, ...wrong])) {
     const button = el("button", char(item), "glyph");
     button.type = "button";
     button.addEventListener("click", () => answer(item.name));
@@ -161,41 +204,18 @@ function buildBlends() {
   }
 }
 
-function showBlends() {
-  $("blends").hidden = mode !== "write" || card?.group !== "blend";
-}
-
-// Only the ticked groups are offered, and only while reading.
+// Only the ticked groups can be picked.
 function showPicker() {
   $("picker").hidden = mode !== "read" || !card;
+  $("toggle-keys").hidden = mode !== "write";
+  $("keyboard").hidden = mode !== "write" || !showKeys;
   const groups = [...document.querySelectorAll(".filters input:checked")].map((box) => box.value);
-  for (const button of $("picker").querySelectorAll("button")) {
-    button.hidden = !groups.includes(button.dataset.group);
+  for (const button of document.querySelectorAll("#picker button, #keyboard button")) {
+    if (!button.dataset.group) continue;
+    const off = !groups.includes(button.dataset.group);
+    button.disabled = off;
+    if (button.closest(".blend-row")) button.hidden = off;
   }
-}
-
-function buildKeyboard() {
-  for (const row of ROWS) {
-    const line = el("div", "", "row");
-    for (const letter of row) {
-      const key = el("div", "", "key");
-      for (const stroke of [letter.toUpperCase(), letter]) {
-        const item = symbols.get(KEYS[stroke]);
-        const button = el("button", item ? char(item) : "", "glyph");
-        button.type = "button";
-        button.disabled = !item;
-        if (item) {
-          button.title = label(item);
-          button.addEventListener("click", () => mode === "write" && answer(item.name));
-        }
-        key.append(button);
-      }
-      key.append(el("div", letter, "letter"));
-      line.append(key);
-    }
-    $("keyboard").append(line);
-  }
-  $("keyboard").append(el("small", "Top symbol in each key: Shift"));
 }
 
 function setMode(value) {
@@ -220,8 +240,9 @@ $("mode-read").addEventListener("click", () => setMode("read"));
 $("mode-write").addEventListener("click", () => setMode("write"));
 document.querySelectorAll(".filters input").forEach((box) => box.addEventListener("change", next));
 $("toggle-keys").addEventListener("click", () => {
-  $("keyboard").hidden = !$("keyboard").hidden;
-  $("toggle-keys").textContent = $("keyboard").hidden ? "Show key map" : "Hide key map";
+  showKeys = !showKeys;
+  $("keyboard").hidden = !showKeys;
+  $("toggle-keys").textContent = showKeys ? "Hide key map" : "Show key map";
 });
 $("reset").addEventListener("click", () => {
   if (!confirm("Forget which cards you know?")) return;
@@ -233,9 +254,8 @@ fetch("data/symbols.json", { cache: "no-store" })
   .then((response) => response.json())
   .then((data) => {
     symbols = new Map(data.symbols.map((s) => [s.name, s]));
-    buildKeyboard();
+    buildLayout($("keyboard"), char, "glyph");
     buildPicker();
-    buildBlends();
     setMode("read");
   })
   .catch((error) => {

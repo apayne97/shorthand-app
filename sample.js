@@ -31,7 +31,7 @@ const TEXT = [
   "This morning=m.oh.r.-ning is the moment=m.oh.-ment we cut=k.uh.t the nation's=n.ey.tion.-s debt=d.eh.t.",
   "He_doesn't like=l.ay.k his books=b.uu.k.-s, and she_doesn't.",
   "It's done.",
-  "We aren't=ah.r.n't done.",
+  "We aren't=r.n't done.",
 ];
 
 const $ = (id) => document.getElementById(id);
