@@ -51,7 +51,8 @@ function render(symbols) {
       const names = spelling ? spelling.split(".") : [word];
       listed.add(word);
       const sounds = names.map((name) => symbols.get(name)?.sound).filter(Boolean);
-      const detail = sounds.length === names.length ? `spelled /${sounds.join(" ")}/` : "word sign";
+      const spelled = sounds.length === names.length ? `spelled /${sounds.join(" ")}/` : "word sign";
+      const detail = word === "I" ? `${spelled}; left out before a verb` : spelled;
       return card(symbols, word, names, detail);
     }));
   }
