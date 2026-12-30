@@ -1,0 +1,27 @@
+@font-face { font-family: "Shorthand"; src: url("data/Shorthand.ttf"); }
+
+:root { color-scheme: light dark; --line: #8884; --good: #2e8b57; --bad: #c0392b; }
+body { font: 16px system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; text-align: center; }
+[hidden] { display: none !important; }
+header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; padding: 6px 12px; }
+nav button[aria-pressed="true"] { font-weight: 700; border-width: 2px; }
+.glyph { font-family: "Shorthand"; }
+#prompt { min-height: 150px; font-size: 32px; display: flex; flex-direction: column; justify-content: center; }
+#prompt .glyph, #reveal .glyph { font-size: 130px; line-height: 1.2; }
+#prompt small { font-size: 16px; opacity: 0.7; }
+#feedback { min-height: 1.5em; font-weight: 600; }
+#feedback.good { color: var(--good); }
+#feedback.bad { color: var(--bad); }
+#reveal { display: flex; justify-content: center; gap: 40px; }
+#reveal figure { margin: 0; }
+#picker .sound { min-width: 52px; padding: 4px 6px; font-size: 20px; }
+#picker small { display: block; font-size: 11px; opacity: 0.6; }
+#picker .row { flex-wrap: wrap; }
+#keyboard { margin-top: 12px; }
+.row { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
+.key { flex: 1; max-width: 60px; padding: 2px 0; border: 1px solid var(--line); border-radius: 6px; }
+.key button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; min-height: 38px; }
+.key button.glyph { font-size: 30px; }
+.key .letter { font-size: 11px; opacity: 0.6; }
+.quiet { margin-top: 24px; font-size: 12px; opacity: 0.6; }

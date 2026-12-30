@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorthand cards</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <button id="mode-read" type="button">Read</button>
+      <button id="mode-write" type="button">Write</button>
+    </nav>
+    <div class="filters">
+      <label><input type="checkbox" value="consonant" checked> consonants</label>
+      <label><input type="checkbox" value="vowel" checked> vowels</label>
+    </div>
+  </header>
+
+  <main>
+    <p id="instruction"></p>
+    <div id="prompt"></div>
+    <div id="picker" hidden></div>
+    <p id="feedback" role="status"></p>
+    <div id="reveal"></div>
+    <button id="next" type="button" hidden>Next (Enter)</button>
+    <p id="score"></p>
+    <button id="toggle-keys" type="button">Show key map</button>
+    <div id="keyboard" hidden></div>
+    <button id="reset" type="button" class="quiet">Reset progress</button>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

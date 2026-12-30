@@ -1,0 +1,212 @@
+// Flashcards for the symbols in data/symbols.json, drawn with data/Shorthand.ttf.
+
+// Physical key -> symbol name. Capitals are Shift + the key.
+const KEYS = {
+  k: "k", g: "g", r: "r", l: "l", n: "n", m: "m", t: "t", d: "d", p: "p", b: "b",
+  f: "f", v: "v", j: "j", s: "s", h: "h", z: "z", c: "ch", S: "sh", T: "th", N: "ng",
+  a: "ae", A: "ah", e: "eh", E: "ey", i: "ih", I: "iy", o: "oh", O: "oy",
+  u: "uh", U: "uu", w: "oo", W: "wi", q: "wu", x: "ow", y: "ay",
+};
+// Read drill buttons, one per sound, grouped roughly by how the sound is made.
+const PICKER = [
+  "p b t d k g ch j",
+  "f v th s z sh h",
+  "m n ng l r",
+  "iy ih ey eh ae ah uh",
+  "uu oo oh oy ay ow wi wu",
+].map((row) => row.split(" "));
+const ROWS =["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+const STORE = "shorthand-progress";
+
+const $ = (id) => document.getElementById(id);
+let symbols = new Map();
+let progress = JSON.parse(localStorage.getItem(STORE) || "{}");
+let mode = "read";
+let card = null;
+let answered = false;
+const tally = { right: 0, total: 0 };
+
+const char = (item) => String.fromCodePoint(parseInt(item.code, 16));
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+const ipa = (item) => `/${item.sound}/`;
+const label = (item) => (item.sound ? `${ipa(item)} as in “${item.example}”` : item.name);
+
+function keyFor(name) {
+  const letter = Object.keys(KEYS).find((k) => KEYS[k] === name);
+  return letter === letter.toLowerCase() ? letter : `⇧${letter.toLowerCase()}`;
+}
+
+function deck() {
+  const groups = [...document.querySelectorAll(".filters input:checked")].map((box) => box.value);
+  const mapped = new Set(Object.values(KEYS));
+  return [...symbols.values()].filter((s) => groups.includes(s.group) && mapped.has(s.name));
+}
+
+// Cards in a low box (new or recently missed) come up far more often.
+function pick() {
+  const cards = deck().filter((s) => s !== card);
+  const weights = cards.map((s) => 1 / 2 ** (progress[`${mode}:${s.code}`] || 0));
+  let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+  return cards.find((_, i) => (roll -= weights[i]) <= 0) || cards[0];
+}
+
+function next() {
+  card = pick();
+  answered = false;
+  $("feedback").textContent = "";
+  $("feedback").className = "";
+  $("reveal").replaceChildren();
+  $("next").hidden = true;
+  showPicker();
+  $("prompt").replaceChildren();
+  if (!card) {
+    $("instruction").textContent = "Tick at least one group.";
+    return;
+  }
+  if (mode === "read") {
+    $("instruction").textContent = "What sound is this? Click it or press its key.";
+    $("prompt").append(el("span", char(card), "glyph"));
+    document.activeElement.blur();
+  } else {
+    $("instruction").textContent = "Type the symbol for this sound.";
+    $("prompt").append(el("span", card.sound ? ipa(card) : card.name));
+    if (card.example) $("prompt").append(el("small", `as in “${card.example}”`));
+    document.activeElement.blur();
+  }
+}
+
+function figure(item, caption) {
+  const node = document.createElement("figure");
+  node.append(el("div", char(item), "glyph"), el("figcaption", caption));
+  return node;
+}
+
+function finish(correct, typed) {
+  answered = true;
+  tally.total += 1;
+  tally.right += correct ? 1 : 0;
+  const key = `${mode}:${card.code}`;
+  progress[key] = correct ? Math.min((progress[key] || 0) + 1, 5) : 0;
+  localStorage.setItem(STORE, JSON.stringify(progress));
+
+  $("feedback").textContent = correct ? "Correct" : "Not quite";
+  $("feedback").className = correct ? "good" : "bad";
+  if (mode === "read") {
+    const wrong = !correct && typed ? `, not ${ipa(typed)}` : "";
+    $("reveal").append(el("p", label(card) + wrong));
+  } else {
+    if (!correct && typed) $("reveal").append(figure(typed, `you typed ${typed.name}`));
+    $("reveal").append(figure(card, `key: ${keyFor(card.name)}`));
+  }
+  $("score").textContent = `${tally.right} / ${tally.total} this session`;
+  $("next").hidden = false;
+  $("next").focus();
+}
+
+// Both drills answer by naming a symbol: a picker button or key to read, a key map entry to write.
+function answer(name) {
+  const typed = symbols.get(name);
+  if (answered || !card || !typed) return;
+  // Symbols drawn identically are all accepted.
+  finish(typed.path === card.path, typed);
+}
+
+function buildPicker() {
+  for (const names of PICKER) {
+    const line = el("div", "", "row");
+    for (const name of names) {
+      const item = symbols.get(name);
+      const button = el("button", item.sound, "sound");
+      button.type = "button";
+      button.dataset.group = item.group;
+      button.title = label(item);
+      button.append(el("small", keyFor(name)));
+      button.addEventListener("click", () => answer(name));
+      line.append(button);
+    }
+    $("picker").append(line);
+  }
+}
+
+// Only the ticked groups are offered, and only while reading.
+function showPicker() {
+  $("picker").hidden = mode !== "read" || !card;
+  const groups = [...document.querySelectorAll(".filters input:checked")].map((box) => box.value);
+  for (const button of $("picker").querySelectorAll("button")) {
+    button.hidden = !groups.includes(button.dataset.group);
+  }
+}
+
+function buildKeyboard() {
+  for (const row of ROWS) {
+    const line = el("div", "", "row");
+    for (const letter of row) {
+      const key = el("div", "", "key");
+      for (const stroke of [letter.toUpperCase(), letter]) {
+        const item = symbols.get(KEYS[stroke]);
+        const button = el("button", item ? char(item) : "", "glyph");
+        button.type = "button";
+        button.disabled = !item;
+        if (item) {
+          button.title = label(item);
+          button.addEventListener("click", () => mode === "write" && answer(item.name));
+        }
+        key.append(button);
+      }
+      key.append(el("div", letter, "letter"));
+      line.append(key);
+    }
+    $("keyboard").append(line);
+  }
+  $("keyboard").append(el("small", "Top symbol in each key: Shift"));
+}
+
+function setMode(value) {
+  mode = value;
+  for (const name of ["read", "write"]) $(`mode-${name}`).setAttribute("aria-pressed", name === mode);
+  next();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (answered && event.key === "Enter") {
+    event.preventDefault();
+    next();
+  } else if (Object.hasOwn(KEYS, event.key)) {
+    event.preventDefault();
+    answer(KEYS[event.key]);
+  }
+});
+
+$("next").addEventListener("click", next);
+$("mode-read").addEventListener("click", () => setMode("read"));
+$("mode-write").addEventListener("click", () => setMode("write"));
+document.querySelectorAll(".filters input").forEach((box) => box.addEventListener("change", next));
+$("toggle-keys").addEventListener("click", () => {
+  $("keyboard").hidden = !$("keyboard").hidden;
+  $("toggle-keys").textContent = $("keyboard").hidden ? "Show key map" : "Hide key map";
+});
+$("reset").addEventListener("click", () => {
+  if (!confirm("Forget which cards you know?")) return;
+  progress = {};
+  localStorage.removeItem(STORE);
+});
+
+fetch("data/symbols.json", { cache: "no-store" })
+  .then((response) => response.json())
+  .then((data) => {
+    symbols = new Map(data.symbols.map((s) => [s.name, s]));
+    buildKeyboard();
+    buildPicker();
+    setMode("read");
+  })
+  .catch((error) => {
+    $("instruction").textContent = `Could not load symbols.json: ${error.message}`;
+  });
