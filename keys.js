@@ -12,13 +12,13 @@ const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 // Blends and endings: hold Shift, type the letters in order, then let go of Shift.
 // Blends are spelled by their names; endings and word signs have short codes.
 const CHORDS = {
-  ...Object.fromEntries(("st str sk skr ts ds tion pr br tr kr gr fr thr pl bl kl sl "
+  ...Object.fromEntries(("st str sk skr ts ds tion pr br kr gr fr thr pl bl kl sl "
     + "nd nt ns mn nm rt rs rl lr sp dr mp ks kst ld kt").split(" ").map((name) => [name, name])),
   mt: "-ment", mc: "-mance", iv: "-ive", in: "-ion/-ian", nn: "-ning", cs: "-cious",
   it: "-ite", id: "-ide", h: "have", hv: "have", ht: "have to", hn: "haven't", to: "to", tt: "that", tts: "this", hs: "his", hm: "him", hr: "her", thy: "they", ty: "they", ed: "-ed", ss: "-s",
   d: "did", dd: "didn't", dn: "don't", l: "won't",
   // Word signs. A doubled last letter usually means the negative.
-  tn: "thing", te: "there", tk: "think", bt: "but", btw: "between",
+  tn: "thing", tr: "there", trr: "tr", tk: "think", bt: "but", btw: "between",
   hd: "he did", hdd: "he didn't", sd: "she did", sdd: "she didn't",
   hl: "he will", hll: "he won't", shl: "she will", shll: "she won't",
   dz: "does", hdz: "he doesn't", sdz: "she doesn't", dne: "done",
@@ -28,6 +28,7 @@ const CHORDS = {
   an: "another", vk: "of course", vs: "versus", cr: "correct", nf: "info", ab: "abbrev.",
   os: "outscale", hu: "hour", mth: "month", yr: "year",
   wi: "wai",
+  te: "-ty", pe: "-py", le: "-ly",
 };
 
 // How to type a sign by name: "t" or "⇧t" for a key, "⇧st" for a chord, "" if it has neither.
