@@ -30,6 +30,7 @@ const TEXT = [
   "The romance=r.oh.-mance looked=l.uu.k.-ed like=l.ay.k one=wu.n million=m.ih.l.-ion/-ian books=b.uu.k.-s.",
   "This morning=m.oh.r.-ning is the moment=m.oh.-ment we cut=k.uh.t the nation's=n.ey.tion.-s debt=d.eh.t.",
   "He_doesn't like=l.ay.k his books=b.uu.k.-s, and she_doesn't.",
+  "It's done.",
 ];
 
 const $ = (id) => document.getElementById(id);
