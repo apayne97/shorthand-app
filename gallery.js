@@ -4,7 +4,7 @@
 // "_" stands for a space. Word signs not listed here show up under "Other words".
 const GROUPS = {
   "Pronouns": "I=ay me you=you he him=him she her we us=uh.s they them=th.eh.m "
-    + "my=m.ay your=iy.oh.r his=h.ih.z our=ow.r their=th.eh.r it=ih.t "
+    + "my=m.ay your=iy.oh.r his our=ow.r their=th.eh.r it=ih.t "
     + "this that there what who=h.oo",
   "Be, have, do": "am is are was were=oo.r be been=b.ih.n have has had=h.ae.d have_to has_to "
     + "do does did done",
