@@ -8,12 +8,19 @@ const KEYS = {
   u: "uh", U: "uu", w: "oo", W: "wi", q: "wu", x: "ow", y: "ay",
 };
 // Read drill buttons, one per sound, grouped roughly by how the sound is made.
+// Only symbols listed here are drilled.
 const PICKER = [
   "p b t d k g ch j",
   "f v th s z sh h",
   "m n ng l r",
   "iy ih ey eh ae ah uh",
   "uu oo oh oy ay ow wi wu",
+  // Blends have no key of their own, so they are clicked in both drills.
+  "st str sk skr ts ds tion",
+  "pr br tr kr gr fr thr",
+  "pl bl kl sl",
+  "nd nt ns mn nm",
+  "rt rs rl lr",
 ].map((row) => row.split(" "));
 const ROWS =["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const STORE = "shorthand-progress";
@@ -40,13 +47,14 @@ const label = (item) => (item.sound ? `${ipa(item)} as in “${item.example}”`
 
 function keyFor(name) {
   const letter = Object.keys(KEYS).find((k) => KEYS[k] === name);
+  if (!letter) return "";
   return letter === letter.toLowerCase() ? letter : `⇧${letter.toLowerCase()}`;
 }
 
 function deck() {
   const groups = [...document.querySelectorAll(".filters input:checked")].map((box) => box.value);
-  const mapped = new Set(Object.values(KEYS));
-  return [...symbols.values()].filter((s) => groups.includes(s.group) && mapped.has(s.name));
+  const drilled = new Set(PICKER.flat());
+  return [...symbols.values()].filter((s) => groups.includes(s.group) && drilled.has(s.name));
 }
 
 // Cards in a low box (new or recently missed) come up far more often.
@@ -65,17 +73,22 @@ function next() {
   $("reveal").replaceChildren();
   $("next").hidden = true;
   showPicker();
+  showBlends();
   $("prompt").replaceChildren();
   if (!card) {
     $("instruction").textContent = "Tick at least one group.";
     return;
   }
   if (mode === "read") {
-    $("instruction").textContent = "What sound is this? Click it or press its key.";
+    $("instruction").textContent = card.group === "blend"
+      ? "What sound is this? Click it."
+      : "What sound is this? Click it or press its key.";
     $("prompt").append(el("span", char(card), "glyph"));
     document.activeElement.blur();
   } else {
-    $("instruction").textContent = "Type the symbol for this sound.";
+    $("instruction").textContent = card.group === "blend"
+      ? "Click the symbol for this blend."
+      : "Type the symbol for this sound.";
     $("prompt").append(el("span", card.sound ? ipa(card) : card.name));
     if (card.example) $("prompt").append(el("small", `as in “${card.example}”`));
     document.activeElement.blur();
@@ -102,8 +115,9 @@ function finish(correct, typed) {
     const wrong = !correct && typed ? `, not ${ipa(typed)}` : "";
     $("reveal").append(el("p", label(card) + wrong));
   } else {
-    if (!correct && typed) $("reveal").append(figure(typed, `you typed ${typed.name}`));
-    $("reveal").append(figure(card, `key: ${keyFor(card.name)}`));
+    if (!correct && typed) $("reveal").append(figure(typed, `your answer: ${typed.name}`));
+    const key = keyFor(card.name);
+    $("reveal").append(figure(card, key ? `key: ${key}` : card.name));
   }
   $("score").textContent = `${tally.right} / ${tally.total} this session`;
   $("next").hidden = false;
@@ -127,12 +141,28 @@ function buildPicker() {
       button.type = "button";
       button.dataset.group = item.group;
       button.title = label(item);
-      button.append(el("small", keyFor(name)));
+      if (keyFor(name)) button.append(el("small", keyFor(name)));
       button.addEventListener("click", () => answer(name));
       line.append(button);
     }
     $("picker").append(line);
   }
+}
+
+// The write drill's answers for blends, in file order so position says nothing about the sound.
+function buildBlends() {
+  const drilled = new Set(PICKER.flat());
+  for (const item of symbols.values()) {
+    if (item.group !== "blend" || !drilled.has(item.name)) continue;
+    const button = el("button", char(item), "glyph");
+    button.type = "button";
+    button.addEventListener("click", () => answer(item.name));
+    $("blends").append(button);
+  }
+}
+
+function showBlends() {
+  $("blends").hidden = mode !== "write" || card?.group !== "blend";
 }
 
 // Only the ticked groups are offered, and only while reading.
@@ -205,6 +235,7 @@ fetch("data/symbols.json", { cache: "no-store" })
     symbols = new Map(data.symbols.map((s) => [s.name, s]));
     buildKeyboard();
     buildPicker();
+    buildBlends();
     setMode("read");
   })
   .catch((error) => {

@@ -2,6 +2,7 @@
 
 Flashcards for my [shorthand](https://github.com/apayne97/shorthand): read a symbol and
 pick its sound, or see a sound and type the symbol on a built-in keyboard.
+Blends have no keys, so their symbols are clicked.
 
 Clone both repos side by side, then run:
 

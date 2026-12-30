@@ -18,6 +18,8 @@ nav button[aria-pressed="true"] { font-weight: 700; border-width: 2px; }
 #picker .sound { min-width: 52px; padding: 4px 6px; font-size: 20px; }
 #picker small { display: block; font-size: 11px; opacity: 0.6; }
 #picker .row { flex-wrap: wrap; }
+#blends { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+#blends button { font-size: 34px; min-width: 62px; padding: 0 6px; }
 #keyboard { margin-top: 12px; }
 .row { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
 .key { flex: 1; max-width: 60px; padding: 2px 0; border: 1px solid var(--line); border-radius: 6px; }
