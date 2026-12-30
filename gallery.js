@@ -10,9 +10,9 @@ const GROUPS = {
     + "do does did done",
   "Can, will, would": "can will would would_be he_will she_will he_did she_did it_is is_to",
   "Negations": "not no n't don't doesn't=don't didn't haven't hasn't can't won't wouldn't "
-    + "he_didn't she_didn't he_doesn't she_doesn't he_won't she_won't",
+    + "isn't he_didn't she_didn't he_doesn't she_doesn't he_won't she_won't",
   "Articles, prepositions, joining words": "the to of for on in=ih.n at=ae.t by=b.ay from=fr.uh.m "
-    + "with without between against versus and but=b.uh.t or=oh.r so=s.oh if as=ae.z than=th.ae.n",
+    + "with without between against versus and but=b.uh.t or=oh.r so=s.oh if as=ae.s than=th.ae.n",
   "Questions": "when=oo.eh.n where=oo.eh.r why=oo.ay how=h.ow",
 };
 const SOUNDS = { consonant: "Consonants", vowel: "Vowels", blend: "Blends", ending: "Endings" };

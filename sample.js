@@ -20,17 +20,18 @@ const TEXT = [
   "Each=iy.ch hour, day, month and we outscale the year.",
   "Did you? I=ay didn't. No, not on Monday=m.uh.n.day.",
   "Yes=iy.eh.s, my=m.ay father=f.ah.th.r will put=p.uu.t five=f.ay.v wet=oo.eh.t dresses=d.r.eh.s.-s in=ih.n the zoo=z.oo.",
-  "How=h.ow quick=k.wi.k can you choose=ch.oo.z to shout=sh.ow.t and sing=s.ih.ng?",
+  "How=h.ow quick=k.wi.k can you choose=ch.oo.s to shout=sh.ow.t and sing=s.ih.ng?",
   "Join=j.oy.n your=iy.oh.r voice=v.oy.s with three=thr.iy kids=k.ih.ds and two=t.oo cats=k.ae.ts.",
   "Stop=st.ah.p on=on the green=gr.iy.n street=str.iy.t and skip=sk.ih.p past=p.ae.st the screen=skr.iy.n.",
   "The proud=pr.ow.d gymnast=j.ih.mn.ae.st and the inmate=ih.nm.ey.t paint=p.ey.nt one=wu.n part=p.ah.rt of the tree=tr.iy.",
   "Bring=br.ih.ng the black=bl.ae.k sand=s.ae.nd to the clean=kl.iy.n girl=g.rl.",
   "The horse=h.oh.rs will dance=d.ae.ns, then=th.eh.n sleep=sl.iy.p by=b.ay your=iy.oh.r friend=fr.eh.nd already=ah.lr.eh.d.iy.",
-  "Cry=kr.ay for me if that delicious=d.l.ih.-cious kite=k.-ite/-ide isn't=ih.z.n't active=ae.k.t.-ive.",
+  "Cry=kr.ay for me if that delicious=d.l.ih.-cious kite=k.-ite/-ide isn't active=ae.k.t.-ive.",
   "The romance=r.oh.-mance looked=l.uu.k.-ed like=l.ay.k one=wu.n million=m.ih.l.-ion/-ian books=b.uu.k.-s.",
   "This morning=m.oh.r.-ning is the moment=m.oh.-ment we cut=k.uh.t the nation's=n.ey.tion.-s debt=d.eh.t.",
   "He_doesn't like=l.ay.k his books=b.uu.k.-s, and she_doesn't.",
   "It's done.",
+  "We aren't=ah.r.n't done.",
 ];
 
 const $ = (id) => document.getElementById(id);
