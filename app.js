@@ -1,12 +1,5 @@
 // Flashcards for the symbols in data/symbols.json, drawn with data/Shorthand.ttf.
 
-// Physical key -> symbol name. Capitals are Shift + the key.
-const KEYS = {
-  k: "k", g: "g", r: "r", l: "l", n: "n", m: "m", t: "t", d: "d", p: "p", b: "b",
-  f: "f", v: "v", j: "j", s: "s", h: "h", z: "z", c: "ch", S: "sh", T: "th", N: "ng",
-  a: "ae", A: "ah", e: "eh", E: "ey", i: "ih", I: "iy", o: "oh", O: "oy",
-  u: "uh", U: "uu", w: "oo", W: "wi", q: "wu", x: "ow", y: "ay",
-};
 // Read drill buttons, one per sound, grouped roughly by how the sound is made.
 // Only symbols listed here are drilled.
 const PICKER = [
@@ -21,8 +14,9 @@ const PICKER = [
   "pl bl kl sl",
   "nd nt ns mn nm",
   "rt rs rl lr",
+  "sp dr mp",
+  "ks ld kt",
 ].map((row) => row.split(" "));
-const ROWS =["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const STORE = "shorthand-progress";
 
 const $ = (id) => document.getElementById(id);
@@ -45,12 +39,6 @@ function el(tag, text, className) {
 
 const ipa = (item) => `/${item.sound}/`;
 const label = (item) => (item.sound ? `${ipa(item)} as in “${item.example}”` : item.name);
-
-function keyFor(name) {
-  const letter = Object.keys(KEYS).find((k) => KEYS[k] === name);
-  if (!letter) return "";
-  return letter === letter.toLowerCase() ? letter : `⇧${letter.toLowerCase()}`;
-}
 
 function deck() {
   const groups = [...document.querySelectorAll(".filters input:checked")].map((box) => box.value);
@@ -82,13 +70,13 @@ function next() {
   }
   if (mode === "read") {
     $("instruction").textContent = card.group === "blend"
-      ? "What sound is this? Click it."
+      ? "What sound is this? Click it, or hold Shift and spell it."
       : "What sound is this? Click it or press its key.";
     $("prompt").append(el("span", char(card), "glyph"));
     document.activeElement.blur();
   } else {
     $("instruction").textContent = card.group === "blend"
-      ? "Click the symbol for this blend."
+      ? "Click the symbol for this blend, or hold Shift and spell it."
       : "Type the symbol for this sound.";
     $("prompt").append(el("span", card.sound ? ipa(card) : card.name));
     if (card.example) $("prompt").append(el("small", `as in “${card.example}”`));
@@ -224,8 +212,13 @@ function setMode(value) {
   next();
 }
 
+const chords = shiftChords({ emit: answer });
+document.addEventListener("keyup", chords.keyup);
+window.addEventListener("blur", chords.cancel);
+
 document.addEventListener("keydown", (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (chords.keydown(event)) return;
   if (answered && event.key === "Enter") {
     event.preventDefault();
     next();

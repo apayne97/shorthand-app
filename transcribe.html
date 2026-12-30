@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorthand transcribe</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="font.js"></script>
+  <style>
+    body { max-width: 900px; }
+    #top { position: sticky; top: 0; background: Canvas; padding: 8px 0; z-index: 1; }
+    #page { text-align: left; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 130px; max-height: 40vh; overflow-y: auto; cursor: text; }
+    .line { display: flex; flex-wrap: wrap; align-items: center; min-height: 66px; border-bottom: 1px solid var(--line); }
+    .token { font-size: 44px; line-height: 1.5; cursor: pointer; white-space: pre; }
+    .token.space { width: 0.6em; }
+    .token.mark { font-size: 24px; opacity: 0.6; }
+    .token.underlined { box-shadow: 0 3px 0 currentColor; }
+    .token.unsure { background: #e6a70055; border-radius: 4px; }
+    .caret { width: 2px; height: 48px; margin: 0 -1px; background: currentColor; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    #current { min-height: 1.4em; margin: 4px 0; font-size: 13px; opacity: 0.7; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
+    #search { font: inherit; padding: 6px 10px; width: min(100%, 320px); }
+    h2 { font-size: 16px; text-align: left; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
+    .grid button { padding: 2px; }
+    .grid .glyph { display: block; font-size: 36px; line-height: 1.5; white-space: nowrap; overflow: hidden; }
+    .grid small { display: block; font-size: 11px; opacity: 0.7; }
+    textarea { font: inherit; width: 100%; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <header><nav><a href="./">Cards</a> <a href="gallery.html">Gallery</a> <a href="sample.html">Sample text</a></nav></header>
+  <p>Type with the keys, or click a sign. For a blend or ending, hold Shift, spell it (<b>st</b>, <b>thr</b>) and let go of Shift; the buttons below show what to spell. Space, Enter, Backspace and the arrows work as usual; <b>.</b> <b>,</b> <b>?</b> <b>!</b> add punctuation and <b>*</b> marks the sign before the cursor as unsure. Type <b>^</b> before a capitalized word, and <b>_</b> at each end of an underlined name or acronym. <b>@</b> and <b>&amp;</b> write at/about and "and".</p>
+
+  <div id="top">
+    <div id="page" aria-label="Your transcription"></div>
+    <p id="current"></p>
+    <div class="actions">
+      <button type="button" id="space">Space</button>
+      <button type="button" id="newline">New line</button>
+      <button type="button" id="delete">Delete</button>
+      <button type="button" id="unsure">Unsure *</button>
+      <button type="button" id="capital">Capital ^</button>
+      <button type="button" id="underline">Underline _</button>
+      <button type="button" id="copy">Copy</button>
+      <button type="button" id="save">Save file</button>
+      <button type="button" id="clear" class="danger">Clear</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+
+  <div id="keyboard"></div>
+  <p><input type="search" id="search" placeholder="Find a blend, ending or word" aria-label="Find a sign without a key"></p>
+  <div id="palette"></div>
+
+  <h2><label for="english">What it says in English (optional)</label></h2>
+  <textarea id="english" rows="4"></textarea>
+  <h2><label for="output">Symbol names (what Copy and Save give you)</label></h2>
+  <textarea id="output" rows="6" readonly></textarea>
+
+  <script src="keys.js"></script>
+  <script src="transcribe.js"></script>
+</body>
+</html>

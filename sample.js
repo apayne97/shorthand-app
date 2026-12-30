@@ -26,11 +26,12 @@ const TEXT = [
   "The proud=pr.ow.d gymnast=j.ih.mn.ae.st and the inmate=ih.nm.ey.t paint=p.ey.nt one=wu.n part=p.ah.rt of the tree=tr.iy.",
   "Bring=br.ih.ng the black=bl.ae.k sand=s.ae.nd to the clean=kl.iy.n girl=g.rl.",
   "The horse=h.oh.rs will dance=d.ae.ns, then=th.eh.n sleep=sl.iy.p by=b.ay your=iy.oh.r friend=fr.eh.nd already=ah.lr.eh.d.iy.",
-  "Cry=kr.ay for me if that delicious=d.l.ih.-cious kite=k.-ite/-ide isn't active=ae.k.t.-ive.",
+  "Cry=kr.ay for me if that delicious=d.l.ih.-cious kite=k.-ite wide=oo.-ide isn't active=ae.k.t.-ive.",
   "The romance=r.oh.-mance looked=l.uu.k.-ed like=l.ay.k one=wu.n million=m.ih.l.-ion/-ian books=b.uu.k.-s.",
   "This morning=m.oh.r.-ning is the moment=m.oh.-ment we cut=k.uh.t the nation's=n.ey.tion.-s debt=d.eh.t.",
   "He_doesn't like=l.ay.k his books=b.uu.k.-s, and she_doesn't.",
   "It's done.",
+  "Speak=sp.iy.k, drive=dr.ay.v and jump=j.uh.mp.",
   "We aren't=r.n't done.",
 ];
 

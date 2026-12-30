@@ -1,5 +1,3 @@
-@font-face { font-family: "Shorthand"; src: url("data/Shorthand.ttf"); }
-
 :root { color-scheme: light dark; --line: #8884; --good: #2e8b57; --bad: #c0392b; }
 body { font: 16px system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; text-align: center; }
 [hidden] { display: none !important; }
