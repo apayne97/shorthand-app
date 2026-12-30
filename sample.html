@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorthand sample text</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { max-width: 1000px; text-align: left; }
+    #text { display: grid; grid-template-columns: 3fr 2fr; column-gap: 24px; align-items: center; }
+    #text p { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); align-self: stretch; }
+    #text .shorthand { font-size: 44px; line-height: 1.5; }
+    #text .shorthand .glyph { display: inline-block; margin-right: 0.2em; }
+    .mark { font-size: 24px; opacity: 0.6; }
+    .hidden-english .english { color: transparent; }
+    .hidden-english .english:hover { color: inherit; }
+    @media (max-width: 600px) { #text { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <nav><a href="./">Cards</a> <a href="gallery.html">Gallery</a></nav>
+    <label><input type="checkbox" id="hide-english"> hide the English</label>
+  </header>
+  <p>Hover over a sign to see how the word is spelled.</p>
+  <div id="text"></div>
+  <p id="notes"></p>
+  <script src="sample.js"></script>
+</body>
+</html>

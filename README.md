@@ -10,5 +10,7 @@ Clone both repos side by side, then run:
 ./serve.sh
 ```
 
-and open http://127.0.0.1:4466/. After the alphabet changes, rebuild the font in the
+and open http://127.0.0.1:4466/. [Gallery](http://127.0.0.1:4466/gallery.html) is a searchable list of every sign and the
+common grammar words. [Sample text](http://127.0.0.1:4466/sample.html) shows a passage using every symbol beside
+its English. After the alphabet changes, rebuild the font in the
 `shorthand` repo and reload the page.
