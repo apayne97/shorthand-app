@@ -9,7 +9,7 @@ const TEXT = [
   "I=ay am sure=sh.uu.r it_is done.",
   "If he_didn't go=g.oh, she_didn't either=iy.th.r.",
   "We don't know=n.oh what he_did, and he does not.",
-  "It=ih.t doesn't matter=m.ae.t.r, I=ay can't and won't.",
+  "It=ih.t doesn't=don't matter=m.ae.t.r, I=ay can't and won't.",
   "He_won't, she_won't, and they wouldn't.",
   "Would you go=g.oh? It=ih.t would_be good=g.uu.d.",
   "She has_to try=tr.ay again against another player=pl.ey.r.",
@@ -29,6 +29,7 @@ const TEXT = [
   "Cry=kr.ay for me if that delicious=d.l.ih.-cious kite=k.-ite/-ide isn't=ih.z.n't active=ae.k.t.-ive.",
   "The romance=r.oh.-mance looked=l.uu.k.-ed like=l.ay.k one=wu.n million=m.ih.l.-ion/-ian books=b.uu.k.-s.",
   "This morning=m.oh.r.-ning is the moment=m.oh.-ment we cut=k.uh.t the nation's=n.ey.tion.-s debt=d.eh.t.",
+  "He_doesn't like=l.ay.k his books=b.uu.k.-s, and she_doesn't.",
 ];
 
 const $ = (id) => document.getElementById(id);
