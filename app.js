@@ -15,7 +15,7 @@ const PICKER = [
   "nd nt ns mn nm",
   "rt rs rl lr",
   "sp dr mp",
-  "ks ld kt",
+  "ks kst ld kt",
 ].map((row) => row.split(" "));
 const STORE = "shorthand-progress";
 

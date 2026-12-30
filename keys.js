@@ -13,7 +13,7 @@ const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 // Blends are spelled by their names; endings and word signs have short codes.
 const CHORDS = {
   ...Object.fromEntries(("st str sk skr ts ds tion pr br tr kr gr fr thr pl bl kl sl "
-    + "nd nt ns mn nm rt rs rl lr sp dr mp ks ld kt").split(" ").map((name) => [name, name])),
+    + "nd nt ns mn nm rt rs rl lr sp dr mp ks kst ld kt").split(" ").map((name) => [name, name])),
   mt: "-ment", mc: "-mance", iv: "-ive", in: "-ion/-ian", nn: "-ning", cs: "-cious",
   it: "-ite", id: "-ide", hv: "have", ht: "have to", hn: "haven't", to: "to", tt: "that", tts: "this", hs: "his", hm: "him", hr: "her", thy: "they", ty: "they", ed: "-ed", ss: "-s",
   d: "did", dd: "didn't", dn: "don't", l: "won't",
