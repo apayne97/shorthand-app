@@ -2,15 +2,16 @@
 
 const STORE = "shorthand-transcription";
 const MARKS = [".", ",", "?", "!"];
-// Characters that type a word sign.
-const SIGN_KEYS = { "@": "@", "&": "and" };
+// Switches between shorthand and ordinary letters, for acronyms and the like.
+const PLAIN_KEY = "`";
 
 const $ = (id) => document.getElementById(id);
 const symbols = new Map();
-// Tokens are {sign, unsure}, {mark}, {space} or {newline}. The caret sits before tokens[caret].
+// Tokens are {sign, unsure}, {plain}, {mark}, {space} or {newline}. The caret sits before tokens[caret].
 const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
 let tokens = saved.tokens || [];
 let caret = tokens.length;
+let plain = false;
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -24,11 +25,12 @@ const char = (item) => String.fromCodePoint(parseInt(item.code, 16));
 // One line of text per line written. Signs in a word are joined by "+", words are
 // separated by spaces, spaces inside a sign's name become "_" and "(?)" means unsure.
 // "^" comes before a capitalized word; "_" opens and closes an underlined name or acronym.
+// Ordinary letters are wrapped in braces, as in "{NASA}".
 function serialize() {
   let text = "";
   let joined = false;
   let underlined = false;
-  for (const token of tokens) {
+  for (const [i, token] of tokens.entries()) {
     if (token.newline) {
       text += "\n";
       underlined = false;
@@ -45,10 +47,14 @@ function serialize() {
       underlined = false;
       continue;
     }
-    if (token.space) text += " ";
+    if (token.plain) {
+      // Neighboring letters share one pair of braces.
+      if (tokens[i - 1]?.plain) text = `${text.slice(0, -1)}${token.plain}}`;
+      else text += `${joined ? "+" : ""}{${token.plain}}`;
+    } else if (token.space) text += " ";
     else if (token.mark) text += ` ${token.mark}`;
     else text += (joined ? "+" : "") + token.sign.replaceAll(" ", "_") + (token.unsure ? "(?)" : "");
-    joined = Boolean(token.sign);
+    joined = Boolean(token.sign || token.plain);
   }
   return text;
 }
@@ -77,6 +83,7 @@ function render() {
     let node;
     if (token.space) node = el("span", " ", "token space");
     else if (token.mark) node = el("span", token.mark, "token mark");
+    else if (token.plain) node = el("span", token.plain, "token plain");
     else {
       const item = symbols.get(token.sign);
       node = el("span", item ? char(item) : "�", "token glyph");
@@ -133,6 +140,12 @@ function toggleUnsure() {
   if (!token?.sign) return;
   token.unsure = !token.unsure;
   render();
+}
+
+function togglePlain() {
+  plain = !plain;
+  $("plain").setAttribute("aria-pressed", plain);
+  $("page").classList.toggle("plain-mode", plain);
 }
 
 // Buttons give up focus so that Space and Enter keep writing instead of pressing them again.
@@ -205,7 +218,7 @@ function search() {
 const chords = shiftChords({
   emit: (name) => insert({ sign: name }),
   onChange: (held) => {
-    if (held) $("status").textContent = `Shift + ${held}${CHORDS[held] ? ` → ${CHORDS[held]}` : ""}`;
+    if (held) $("status").textContent = `Shift + ${held}${CHORDS[held] ? ` → ${[CHORDS[held]].flat().join(" + ")}` : ""}`;
     else $("status").textContent = "";
   },
   onUnknown: (held) => { $("status").textContent = `No blend or ending is typed ⇧${held}.`; },
@@ -218,7 +231,13 @@ document.addEventListener("keydown", (event) => {
   if (event.target.matches("input, textarea")) return;
   // Space and Enter press a button or link reached with Tab.
   if ((event.key === " " || event.key === "Enter") && event.target.matches("a, button")) return;
-  if (chords.keydown(event)) return;
+  if (event.key === PLAIN_KEY) {
+    chords.keydown(event); // writes any chord still held
+    event.preventDefault();
+    if (!event.repeat) togglePlain();
+    return;
+  }
+  if (!plain && chords.keydown(event)) return;
   const actions = {
     " ": () => insert({ space: true }),
     Enter: () => insert({ newline: true }),
@@ -234,6 +253,8 @@ document.addEventListener("keydown", (event) => {
   if (MARKS.includes(event.key) || /^[0-9]$/.test(event.key)) action = () => insert({ mark: event.key });
   if (Object.hasOwn(SIGN_KEYS, event.key)) action = () => insert({ sign: SIGN_KEYS[event.key] });
   if (Object.hasOwn(KEYS, event.key)) action = () => insert({ sign: KEYS[event.key] });
+  // With plain letters on, every printing key writes itself.
+  if (plain && event.key.length === 1 && event.key !== " ") action = () => insert({ plain: event.key });
   if (!action) return;
   event.preventDefault();
   action();
@@ -251,6 +272,7 @@ onClick($("toggle-keys"), () => {
   showKeyboard(shown);
 });
 
+onClick($("plain"), togglePlain);
 onClick($("space"), () => insert({ space: true }));
 onClick($("newline"), () => insert({ newline: true }));
 onClick($("delete"), () => remove(caret - 1));

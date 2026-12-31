@@ -19,6 +19,9 @@
     .token { font-size: 44px; line-height: 1.5; cursor: pointer; white-space: pre; }
     .token.space { width: 0.6em; }
     .token.mark { font-size: 24px; opacity: 0.6; }
+    .token.plain { font-size: 30px; }
+    #page.plain-mode { border-color: var(--fill-coral); }
+    #plain[aria-pressed="true"] { background: var(--fill-coral); border-color: var(--fill-coral); color: #fff; }
     .token.underlined { box-shadow: 0 3px 0 currentColor; }
     .token.unsure { background: #f7459855; border-radius: 4px; }
     .caret { width: 2px; height: 48px; margin: 0 -1px; background: currentColor; animation: blink 1s steps(1) infinite; }
@@ -35,14 +38,15 @@
   </style>
 </head>
 <body>
-  <header><nav><a href="./">Cards</a> <a href="gallery.html">Gallery</a> <a href="sample.html">Sample text</a></nav></header>
-  <p>Type with the keys, or click a sign. For a blend or ending, hold Shift, spell it (<b>st</b>, <b>thr</b>) and let go of Shift; the buttons below show what to spell. Space, Enter, Backspace and the arrows work as usual; <b>.</b> <b>,</b> <b>?</b> <b>!</b> add punctuation and <b>*</b> marks the sign before the cursor as unsure. Type <b>^</b> before a capitalized word, and <b>_</b> at each end of an underlined name or acronym. <b>@</b> and <b>&amp;</b> write at/about and "and".</p>
+  <header><nav><a href="./">Cards</a> <a href="quiz.html">Quiz</a> <a href="gallery.html">Gallery</a> <a href="sample.html">Sample text</a></nav></header>
+  <p>Type with the keys, or click a sign. For a blend or ending, hold Shift, spell it (<b>st</b>, <b>thr</b>) and let go of Shift; the buttons below show what to spell. Space, Enter, Backspace and the arrows work as usual; <b>.</b> <b>,</b> <b>?</b> <b>!</b> add punctuation and <b>*</b> marks the sign before the cursor as unsure. Type <b>^</b> before a capitalized word, and <b>_</b> at each end of an underlined name or acronym. <b>@</b> and <b>&amp;</b> write at/about and "and". Shift + <b>ew</b> writes the vowel in "few". Press <b>`</b> (above Tab) to switch to ordinary letters for an acronym, and again to switch back.</p>
 
   <div id="work">
   <div id="top">
     <div id="page" aria-label="Your transcription"></div>
     <p id="current"></p>
     <div class="actions">
+      <button type="button" id="plain" aria-pressed="false">Plain letters `</button>
       <button type="button" id="space">Space</button>
       <button type="button" id="newline">New line</button>
       <button type="button" id="delete">Delete</button>

@@ -4,7 +4,7 @@
 // "_" stands for a space. Word signs not listed here show up under "Other words".
 const GROUPS = {
   "Pronouns": "I=ay me you=you he him=him she her we us=uh.s they them=th.eh.m "
-    + "my=m.ay your=iy.oh.r his our=ow.r their=th.eh.r it=ih.t it's its=ih.ts "
+    + "my=m.ay your=iy.oh.r his our=ow.r their=th.eh.r it=ih.t it's=ts its=ts "
     + "this that there what who=h.oo",
   "Be, have, do": "am is are was were=oo.r be been=b.ih.n have has had=h.ae.d have_to has_to "
     + "do does did done",
@@ -26,11 +26,33 @@ function el(tag, text, className) {
   return node;
 }
 
+// A path moved to the left edge, so that signs drawn alike compare equal.
+function outline(path) {
+  const numbers = path.match(/-?[\d.]+/g).map(Number);
+  const left = Math.min(...numbers.filter((_, i) => i % 2 === 0));
+  let i = 0;
+  return path.replace(/-?[\d.]+/g, (n) => (i++ % 2 ? n : n - left));
+}
+
+// The shortest way to type a sign: its own key or one of a sign that looks the same.
+function shortcut(symbols, name) {
+  const item = symbols.get(name);
+  if (!item) return "";
+  const drawn = outline(item.path);
+  const ways = [...symbols.values()]
+    .filter((other) => outline(other.path) === drawn)
+    .flatMap((other) => [keyFor(other.name), ...Object.keys(SIGN_KEYS).filter((k) => SIGN_KEYS[k] === other.name)])
+    .filter(Boolean);
+  return ways.sort((a, b) => a.length - b.length)[0] || "";
+}
+
 function card(symbols, title, names, detail) {
   const items = names.map((name) => symbols.get(name));
   const figure = el("figure", "");
   const chars = items.map((item) => (item ? String.fromCodePoint(parseInt(item.code, 16)) : "?"));
   figure.append(el("div", chars.join(""), "glyph"), el("strong", title), el("small", detail));
+  const keys = names.map((name) => shortcut(symbols, name));
+  if (keys.every(Boolean)) figure.append(el("kbd", keys.join(" ")));
   figure.dataset.search = `${title} ${detail}`.toLowerCase();
   return figure;
 }

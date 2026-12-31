@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorthand quiz</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="font.js"></script>
+  <style>
+    main { max-width: 800px; margin: 0 auto; }
+    #prompt { min-height: 130px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.4em; font-size: 28px; }
+    #prompt .glyph { font-size: 64px; line-height: 1.5; }
+    #typed { min-height: 100px; border: 2px solid var(--border); border-radius: 8px; padding: 4px 12px; font-size: 56px; line-height: 1.5; white-space: pre-wrap; text-align: left; }
+    #english { font: inherit; font-size: 22px; width: 100%; box-sizing: border-box; padding: 8px 12px; background: var(--bg-elevated); color: var(--text); border: 2px solid var(--border); border-radius: 8px; }
+    #result .words { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    #result figure { margin: 0; padding: 4px 8px; border: 2px solid transparent; border-radius: 8px; }
+    #result figure.wrong { border-color: var(--bad); }
+    #result .glyph { font-size: 52px; line-height: 1.5; }
+    #result figcaption { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="./">Cards</a> <a href="gallery.html">Gallery</a> <a href="sample.html">Sample text</a> <a href="transcribe.html">Transcribe</a>
+    </nav>
+    <div class="filters">
+      <label><input type="radio" name="mode" value="write" checked> write shorthand</label>
+      <label><input type="radio" name="mode" value="read"> read shorthand</label>
+      <label><input type="radio" name="length" value="words" checked> words</label>
+      <label><input type="radio" name="length" value="sentences"> sentences</label>
+      <label><input type="radio" name="length" value="beginnings"> beginnings</label>
+    </div>
+  </header>
+  <main>
+    <p id="instruction"></p>
+    <div id="prompt"></div>
+    <div id="typed" class="glyph" aria-label="Your shorthand"></div>
+    <input type="text" id="english" aria-label="Your English" autocomplete="off" spellcheck="false" hidden>
+    <p id="pending" role="status"></p>
+    <p><button type="button" id="check">Check (Enter)</button></p>
+    <p id="feedback" role="status"></p>
+    <div id="result"></div>
+    <p id="score"></p>
+  </main>
+  <script src="keys.js"></script>
+  <script src="text.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>

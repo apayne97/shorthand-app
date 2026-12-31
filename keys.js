@@ -7,6 +7,8 @@ const KEYS = {
   a: "ae", A: "ah", e: "eh", E: "iy", i: "ih", I: "ay", o: "oh", O: "oy",
   u: "uh", U: "uu", w: "oo", W: "wi", q: "wu", x: "ow", y: "ey",
 };
+// Characters that type a word sign.
+const SIGN_KEYS = { "@": "@", "&": "and" };
 const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 
 // Blends and endings: hold Shift, type the letters in order, then let go of Shift.
@@ -29,6 +31,9 @@ const CHORDS = {
   os: "outscale", hu: "hour", mth: "month", yr: "year",
   wi: "wai",
   te: "-ty", pe: "-py", le: "-ly",
+  nq: "n't", of: "of", if: "if", plc: "play/place",
+  // A list writes several signs: the "ew" of "few" is the iy dot then oo.
+  ew: ["iy", "oo"],
 };
 
 // How to type a sign by name: "t" or "⇧t" for a key, "⇧st" for a chord, "" if it has neither.
@@ -54,7 +59,7 @@ function shiftChords({ emit, onChange = () => {}, onUnknown = () => {} }) {
       while (end > at && !Object.hasOwn(CHORDS, letters.slice(at, end))) end -= 1;
       const name = end > at ? CHORDS[letters.slice(at, end)] : KEYS[letters[at].toUpperCase()];
       if (!name) return null;
-      names.push(name);
+      names.push(...[name].flat());
       at = Math.max(end, at + 1);
     }
     return names;
