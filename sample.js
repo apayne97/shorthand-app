@@ -79,7 +79,9 @@ function render(symbols) {
       if (spelling.length) shorthand.append(sign, punctuation ? el("span", punctuation, "mark") : "", " ");
       english.push(word + punctuation);
     }
-    $("text").append(shorthand, el("p", english.join(" "), "english"));
+    const translation = el("p", english.join(" "), "english");
+    translation.tabIndex = 0;
+    $("text").append(shorthand, translation);
   }
   const notes = [];
   if (unused.size) notes.push(`Not in the text yet: ${[...unused].join(", ")}.`);

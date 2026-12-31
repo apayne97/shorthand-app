@@ -18,6 +18,7 @@ const PICKER = [
   "ks kst ld kt",
 ].map((row) => row.split(" "));
 const STORE = "shorthand-progress";
+const KEYS_STORE = "shorthand-keyboard";
 
 const $ = (id) => document.getElementById(id);
 let symbols = new Map();
@@ -25,7 +26,8 @@ let progress = JSON.parse(localStorage.getItem(STORE) || "{}");
 let mode = "read";
 let card = null;
 let answered = false;
-let showKeys = false;
+// Whether the keyboard shows in each drill. In the write drill it gives the answer away.
+const showKeys = { read: true, write: false, ...JSON.parse(localStorage.getItem(KEYS_STORE) || "{}") };
 const tally = { right: 0, total: 0 };
 
 const char = (item) => String.fromCodePoint(parseInt(item.code, 16));
@@ -61,27 +63,42 @@ function next() {
   $("feedback").className = "";
   $("reveal").replaceChildren();
   $("next").hidden = true;
-  showPicker();
+  showKeyboard();
   showBlends();
+  document.activeElement.blur();
   $("prompt").replaceChildren();
   if (!card) {
     $("instruction").textContent = "Tick at least one group.";
     return;
   }
+  showInstruction();
   if (mode === "read") {
-    $("instruction").textContent = card.group === "blend"
-      ? "What sound is this? Click it, or hold Shift and spell it."
-      : "What sound is this? Click it or press its key.";
     $("prompt").append(el("span", char(card), "glyph"));
-    document.activeElement.blur();
   } else {
-    $("instruction").textContent = card.group === "blend"
-      ? "Click the symbol for this blend, or hold Shift and spell it."
-      : "Type the symbol for this sound.";
     $("prompt").append(el("span", card.sound ? ipa(card) : card.name));
     if (card.example) $("prompt").append(el("small", `as in “${card.example}”`));
-    document.activeElement.blur();
   }
+  // A short window may have scrolled down to show the last result.
+  window.scrollTo(0, 0);
+}
+
+function showInstruction() {
+  const blend = card.group === "blend";
+  let text;
+  if (mode === "write") {
+    text = blend
+      ? "Click the symbol for this blend, or hold Shift and spell it."
+      : "Type the symbol for this sound.";
+  } else if (showKeys.read) {
+    text = blend
+      ? "What sound is this? Click it, or hold Shift and spell it."
+      : "What sound is this? Click it or press its key.";
+  } else {
+    text = blend
+      ? "What sound is this? Hold Shift and spell it."
+      : "What sound is this? Press its key.";
+  }
+  $("instruction").textContent = text;
 }
 
 function figure(item, caption) {
@@ -110,7 +127,9 @@ function finish(correct, typed) {
   }
   $("score").textContent = `${tally.right} / ${tally.total} this session`;
   $("next").hidden = false;
-  $("next").focus();
+  $("next").focus({ preventScroll: true });
+  // Only a window too short for the result scrolls; next() scrolls back.
+  $("next").scrollIntoView({ block: "nearest" });
 }
 
 // Both drills answer by naming a symbol: a picker button or key to read, a key map entry to write.
@@ -193,10 +212,12 @@ function showBlends() {
 }
 
 // Only the ticked groups can be picked.
-function showPicker() {
-  $("picker").hidden = mode !== "read" || !card;
-  $("toggle-keys").hidden = mode !== "write";
-  $("keyboard").hidden = mode !== "write" || !showKeys;
+function showKeyboard() {
+  const shown = showKeys[mode];
+  $("picker").hidden = mode !== "read" || !shown || !card;
+  $("keyboard").hidden = mode !== "write" || !shown;
+  $("toggle-keys").textContent = shown ? "Hide keyboard" : "Show keyboard";
+  $("cards").classList.toggle("wide", shown);
   const groups = [...document.querySelectorAll(".filters input:checked")].map((box) => box.value);
   for (const button of document.querySelectorAll("#picker button, #keyboard button")) {
     if (!button.dataset.group) continue;
@@ -219,7 +240,8 @@ window.addEventListener("blur", chords.cancel);
 document.addEventListener("keydown", (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (chords.keydown(event)) return;
-  if (answered && event.key === "Enter") {
+  // Enter on a button or link reached with Tab still presses it.
+  if (answered && event.key === "Enter" && !event.target.matches("a, button:not(#next)")) {
     event.preventDefault();
     next();
   } else if (Object.hasOwn(KEYS, event.key)) {
@@ -233,9 +255,11 @@ $("mode-read").addEventListener("click", () => setMode("read"));
 $("mode-write").addEventListener("click", () => setMode("write"));
 document.querySelectorAll(".filters input").forEach((box) => box.addEventListener("change", next));
 $("toggle-keys").addEventListener("click", () => {
-  showKeys = !showKeys;
-  $("keyboard").hidden = !showKeys;
-  $("toggle-keys").textContent = showKeys ? "Hide key map" : "Show key map";
+  showKeys[mode] = !showKeys[mode];
+  localStorage.setItem(KEYS_STORE, JSON.stringify(showKeys));
+  $("toggle-keys").blur();
+  showKeyboard();
+  if (card) showInstruction();
 });
 $("reset").addEventListener("click", () => {
   if (!confirm("Forget which cards you know?")) return;

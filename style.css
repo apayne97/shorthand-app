@@ -1,28 +1,60 @@
-:root { color-scheme: light dark; --line: #8884; --good: #2e8b57; --bad: #c0392b; }
-body { font: 16px system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; text-align: center; }
+/* Colors taken from the lyre app (its style.css), light or dark with the system. */
+:root {
+  color-scheme: light dark;
+  --bg: #fff; --bg-elevated: #eef6fa; --bg-hover: #dcecf4; --text: #0a3552;
+  --border: #b4d0de; --line: #b4d0de; --accent: #1d7f96;
+  --fill-teal: #1d7f96; --fill-coral: #d92b7c;
+  --good: #1f7d4c; --bad: #c4206c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #04223a; --bg-elevated: #0a3552; --bg-hover: #124265; --text: #eaf4f8;
+    --border: #2d5770; --line: #2d5770; --accent: #4dbedf;
+    --good: #60dd8e; --bad: #f590bf;
+  }
+}
+body { font: 16px system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 16px; text-align: center; background: var(--bg); color: var(--text); }
+a { color: var(--accent); }
+input[type="checkbox"] { accent-color: var(--fill-teal); }
+input[type="search"], textarea { background: var(--bg-elevated); color: var(--text); border: 2px solid var(--border); border-radius: 8px; }
+button { background: var(--bg-elevated); color: var(--text); border: 2px solid var(--border); border-radius: 999px; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--bg-hover); }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--fill-coral); outline-offset: 2px; }
+#next { background: var(--fill-teal); border-color: var(--fill-teal); color: #fff; margin-top: 10px; }
+.danger { border-color: var(--fill-coral); }
 [hidden] { display: none !important; }
-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+header { display: flex; justify-content: center; column-gap: 40px; align-items: center; flex-wrap: wrap; gap: 8px; }
 button { font: inherit; padding: 6px 12px; }
-nav button[aria-pressed="true"] { font-weight: 700; border-width: 2px; }
+nav button[aria-pressed="true"], nav button[aria-pressed="true"]:hover { font-weight: 700; background: var(--fill-teal); border-color: var(--fill-teal); color: #fff; }
 .glyph { font-family: "Shorthand"; }
-#prompt { min-height: 150px; font-size: 32px; display: flex; flex-direction: column; justify-content: center; }
-#prompt .glyph, #reveal .glyph { font-size: 130px; line-height: 1.2; }
-#prompt small { font-size: 16px; opacity: 0.7; }
+#prompt { min-height: 190px; font-size: 32px; display: flex; flex-direction: column; justify-content: center; }
+#prompt .glyph { font-size: 170px; line-height: 1.2; }
+#reveal .glyph { font-size: 110px; line-height: 1.2; }
+#prompt small { font-size: 18px; opacity: 0.7; }
 #feedback { min-height: 1.5em; font-weight: 600; }
 #feedback.good { color: var(--good); }
 #feedback.bad { color: var(--bad); }
-#reveal { display: flex; justify-content: center; gap: 40px; }
+#reveal { display: flex; justify-content: center; gap: 40px; font-size: 18px; }
 #reveal figure { margin: 0; }
 #picker .blend-row { flex-wrap: wrap; }
 #picker .blend-row .sound { min-width: 52px; padding: 4px 6px; font-size: 18px; }
 #blends { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-#blends button { font-size: 64px; min-width: 100px; padding: 4px 8px; }
-#keyboard { margin-top: 12px; }
+#blends button { font-size: 64px; min-width: 100px; padding: 4px 8px; border-radius: 12px; }
+#keyboard, #picker { margin-top: 12px; }
+/* The card sits beside the keyboard, so answering never pushes either out of view. */
+#cards { display: flex; flex-direction: column; }
+@media (min-width: 1060px) {
+  #cards.wide { flex-direction: row; align-items: flex-start; gap: 24px; }
+  #cards.wide #card { flex: 0 0 440px; }
+  #cards.wide #keys { flex: 1; min-width: 0; }
+}
 .row { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
-.key { flex: 1; max-width: 60px; padding: 2px 0; border: 1px solid var(--line); border-radius: 6px; }
-.key button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; min-height: 38px; }
-.key button.glyph { font-size: 30px; }
-.key button.sound { font-size: 17px; white-space: nowrap; }
+.key { flex: 1; max-width: 68px; padding: 2px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elevated); }
+.key button { display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; min-height: 38px; }
+.key button.glyph { font-size: 38px; }
+.key button.sound { font-size: 19px; white-space: nowrap; }
+.key button:hover:not(:disabled) { background: var(--bg-hover); }
 .key button:disabled { opacity: 0.25; }
-.key .letter { font-size: 11px; opacity: 0.6; }
-.quiet { margin-top: 24px; font-size: 12px; opacity: 0.6; }
+.key .letter { font-size: 13px; opacity: 0.75; }
+.quiet { margin-top: 24px; font-size: 13px; opacity: 0.7; }

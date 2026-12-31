@@ -216,6 +216,8 @@ window.addEventListener("blur", chords.cancel);
 document.addEventListener("keydown", (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.target.matches("input, textarea")) return;
+  // Space and Enter press a button or link reached with Tab.
+  if ((event.key === " " || event.key === "Enter") && event.target.matches("a, button")) return;
   if (chords.keydown(event)) return;
   const actions = {
     " ": () => insert({ space: true }),
@@ -235,6 +237,18 @@ document.addEventListener("keydown", (event) => {
   if (!action) return;
   event.preventDefault();
   action();
+});
+
+const KEYBOARD_STORE = "shorthand-keyboard-transcribe";
+function showKeyboard(shown) {
+  $("keyboard").hidden = !shown;
+  $("toggle-keys").textContent = shown ? "Hide keyboard" : "Show keyboard";
+}
+showKeyboard(localStorage.getItem(KEYBOARD_STORE) !== "hidden");
+onClick($("toggle-keys"), () => {
+  const shown = $("keyboard").hidden;
+  localStorage.setItem(KEYBOARD_STORE, shown ? "shown" : "hidden");
+  showKeyboard(shown);
 });
 
 onClick($("space"), () => insert({ space: true }));

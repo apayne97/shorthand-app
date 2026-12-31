@@ -23,19 +23,23 @@
     </div>
   </header>
 
-  <main>
-    <p id="instruction"></p>
-    <div id="prompt"></div>
-    <div id="picker" hidden></div>
-    <div id="blends" hidden></div>
-    <p id="feedback" role="status"></p>
-    <div id="reveal"></div>
-    <button id="next" type="button" hidden>Next (Enter)</button>
-    <p id="score"></p>
-    <button id="toggle-keys" type="button">Show key map</button>
-    <div id="keyboard" hidden></div>
-    <button id="reset" type="button" class="quiet">Reset progress</button>
+  <main id="cards">
+    <section id="card">
+      <p id="instruction"></p>
+      <div id="prompt"></div>
+      <div id="blends" hidden></div>
+      <p id="feedback" role="status"></p>
+      <div id="reveal"></div>
+      <button id="next" type="button" hidden>Next (Enter)</button>
+      <p id="score"></p>
+    </section>
+    <section id="keys">
+      <button id="toggle-keys" type="button">Hide keyboard</button>
+      <div id="picker" hidden></div>
+      <div id="keyboard" hidden></div>
+    </section>
   </main>
+  <button id="reset" type="button" class="quiet">Reset progress</button>
 
   <script src="keys.js"></script>
   <script src="app.js"></script>

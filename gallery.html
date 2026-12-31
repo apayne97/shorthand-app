@@ -7,19 +7,18 @@
   <link rel="stylesheet" href="style.css">
   <script src="font.js"></script>
   <style>
-    body { max-width: 1000px; }
-    #search { font: inherit; padding: 6px 10px; width: min(100%, 320px); }
+        #search { font: inherit; padding: 6px 10px; width: min(100%, 320px); }
     h2 { font-size: 18px; text-align: left; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
     figure { margin: 0; padding: 8px 4px; border: 1px solid var(--line); border-radius: 8px; }
     figure .glyph { font-size: 56px; line-height: 1.5; white-space: nowrap; }
     figure strong, figure small { display: block; }
-    figure small { opacity: 0.6; }
+    figure small { font-size: 14px; opacity: 0.75; }
   </style>
 </head>
 <body>
   <header>
-    <nav><a href="./">Cards</a> <a href="sample.html">Sample text</a></nav>
+    <nav><a href="./">Cards</a> <a href="sample.html">Sample text</a> <a href="transcribe.html">Transcribe</a></nav>
     <input type="search" id="search" placeholder="Search a word or sound" aria-label="Search">
   </header>
   <div id="gallery"></div>

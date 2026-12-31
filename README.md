@@ -1,7 +1,7 @@
 # shorthand-app
 
 Flashcards for my [shorthand](https://github.com/apayne97/shorthand): read a symbol and
-pick its sound, or see a sound and type the symbol on a built-in keyboard.
+pick its sound, or see a sound and type the symbol on a built-in keyboard. The keyboard can be hidden.
 Blends are clicked, or typed by holding Shift, spelling the blend and letting go; endings
 have short codes, listed in `keys.js`.
 
